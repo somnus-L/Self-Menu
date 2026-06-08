@@ -1,32 +1,27 @@
-import { useMemo, useState } from "react";
-import { Search, Shuffle } from "lucide-react";
 import { AppShell, type AppPage } from "./components/AppShell";
 import { EmptyState } from "./components/EmptyState";
 import { FilterChips } from "./components/FilterChips";
 import { RecipeCard } from "./components/RecipeCard";
+import type { AppData } from "./core/data";
 import type { Dish } from "./core/types";
 import { useAppData } from "./hooks/useAppData";
+import { TodayPage } from "./pages/TodayPage";
 
-const TODAY_CHIPS = ["湘菜优先", "30 分钟左右", "2 荤 1 素 1 汤", "家常口味"];
 const LIBRARY_CHIPS = ["全部", "荤菜", "素菜", "汤羹", "主食", "早餐"];
 
 export function App() {
-  const { dishes } = useAppData();
-  const lunchDishes = useMemo(
-    () => dishes.filter((dish) => dish.recommendation.mealTypes.includes("lunch")),
-    [dishes],
-  );
+  const data = useAppData();
 
   return (
     <AppShell>
-      {(activePage) => renderPage(activePage, lunchDishes, dishes)}
+      {(activePage) => renderPage(activePage, data)}
     </AppShell>
   );
 }
 
-function renderPage(activePage: AppPage, highlightedDishes: Dish[], dishes: Dish[]) {
+function renderPage(activePage: AppPage, data: AppData) {
   if (activePage === "library") {
-    return <RecipeLibraryPage dishes={dishes} />;
+    return <RecipeLibraryPage dishes={data.dishes} />;
   }
 
   if (activePage === "new") {
@@ -47,77 +42,7 @@ function renderPage(activePage: AppPage, highlightedDishes: Dish[], dishes: Dish
     );
   }
 
-  return <TodayPage dishes={highlightedDishes} />;
-}
-
-function TodayPage({ dishes }: { dishes: Dish[] }) {
-  const [query, setQuery] = useState("");
-  const [shuffleSeed, setShuffleSeed] = useState(0);
-  const visibleDishes = useMemo(() => {
-    const matches = query.trim() ? dishes.filter((dish) => dishMatchesQuery(dish, query)) : dishes;
-
-    return rotateDishes(matches, shuffleSeed).slice(0, 4);
-  }, [dishes, query, shuffleSeed]);
-
-  return (
-    <section className="page page--today" aria-labelledby="today-heading">
-      <div className="recommendation-panel">
-        <div className="recommendation-panel__copy">
-          <p className="section-kicker">今日推荐</p>
-          <h1 id="today-heading">今天午餐吃什么？</h1>
-          <p>
-            先用默认湘菜偏好生成一桌家常午餐，之后可以继续按食材、口味和时间收窄选择。
-          </p>
-        </div>
-
-        <div className="recommendation-controls" aria-label="推荐入口">
-          <label className="search-field">
-            <Search size={18} aria-hidden="true" />
-            <span className="sr-only">搜索想吃的菜</span>
-            <input
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="搜索菜名、口味或食材"
-              type="search"
-              value={query}
-            />
-          </label>
-          <button className="primary-action" type="button" onClick={() => setShuffleSeed((seed) => seed + 1)}>
-            <Shuffle size={18} aria-hidden="true" />
-            随机推荐
-          </button>
-        </div>
-
-        <FilterChips chips={TODAY_CHIPS} label="今日推荐筛选" />
-      </div>
-
-      <RecipeGrid title="午餐候选" dishes={visibleDishes} emptyDescription="没有匹配的午餐候选。" />
-    </section>
-  );
-}
-
-function dishMatchesQuery(dish: Dish, query: string): boolean {
-  const normalizedQuery = normalizeSearchText(query);
-  const searchableValues = [
-    dish.name,
-    ...dish.tastes,
-    ...dish.ingredients.map((ingredient) => ingredient.name),
-  ];
-
-  return searchableValues.some((value) => normalizeSearchText(value).includes(normalizedQuery));
-}
-
-function normalizeSearchText(value: string): string {
-  return value.trim().toLocaleLowerCase();
-}
-
-function rotateDishes(dishes: Dish[], seed: number): Dish[] {
-  if (dishes.length < 2) {
-    return dishes;
-  }
-
-  const offset = seed % dishes.length;
-
-  return [...dishes.slice(offset), ...dishes.slice(0, offset)];
+  return <TodayPage data={data} />;
 }
 
 function RecipeLibraryPage({ dishes }: { dishes: Dish[] }) {
