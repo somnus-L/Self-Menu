@@ -250,11 +250,28 @@ h3 {
 }
 
 .form-field input:focus,
-.form-field select:focus {
+.form-field select:focus,
+.form-field textarea:focus,
+.json-output textarea:focus {
   border-color: #e65f34;
   box-shadow:
     0 0 0 3px rgba(230, 95, 52, 0.2),
     0 10px 22px rgba(172, 107, 50, 0.12);
+}
+
+.form-field textarea,
+.json-output textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  color: #332217;
+  line-height: 1.55;
+  border: 1px solid rgba(196, 116, 57, 0.24);
+  border-radius: 8px;
+  outline: 0;
+  background: #ffffff;
+  box-shadow: 0 8px 18px rgba(172, 107, 50, 0.07);
+  resize: vertical;
 }
 
 .taste-fieldset {
@@ -829,6 +846,163 @@ h3 {
   line-height: 1.55;
 }
 
+.add-recipe-page code,
+.data-management-page code {
+  padding: 2px 5px;
+  color: #9a3f24;
+  border-radius: 6px;
+  background: #fff1df;
+}
+
+.manual-recipe-panel {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid rgba(225, 121, 61, 0.18);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(255, 246, 230, 0.93)),
+    linear-gradient(90deg, rgba(95, 178, 103, 0.09), rgba(255, 184, 66, 0.16));
+  box-shadow: 0 18px 36px rgba(180, 94, 43, 0.1);
+}
+
+.manual-recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.manual-recipe-steps textarea {
+  min-height: 118px;
+}
+
+.manual-recipe-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.manual-recipe-actions span {
+  color: #71513b;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.manual-recipe-actions strong {
+  color: #d75831;
+}
+
+.manual-recipe-error {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  color: #7b2f1e;
+  border: 1px solid rgba(205, 69, 38, 0.28);
+  border-radius: 8px;
+  background: #fff0e8;
+}
+
+.manual-recipe-error ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+  margin: 0;
+}
+
+.json-output {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  color: #7a4a2c;
+  font-size: 0.9rem;
+  font-weight: 850;
+}
+
+.json-output span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.json-output textarea {
+  min-height: 420px;
+  color: #2d2119;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.88rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 251, 244, 0.98)),
+    #ffffff;
+}
+
+.data-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.data-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(202, 121, 55, 0.16);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 14px 30px rgba(150, 92, 42, 0.1);
+}
+
+.data-card__icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: #d75831;
+  border-radius: 8px;
+  background: #fff1d4;
+}
+
+.data-card h2 {
+  font-size: 1rem;
+}
+
+.data-card strong {
+  display: block;
+  margin-top: 6px;
+  color: #2d1d13;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.data-card p {
+  margin: 10px 0 0;
+  color: #71513b;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.data-management-panel {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid rgba(225, 121, 61, 0.18);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(255, 247, 231, 0.92)),
+    linear-gradient(90deg, rgba(95, 178, 103, 0.1), rgba(255, 184, 66, 0.14));
+  box-shadow: 0 18px 36px rgba(180, 94, 43, 0.1);
+}
+
+.data-source-list {
+  display: grid;
+  gap: 10px;
+  padding-left: 22px;
+  margin: 0;
+  color: #4d3828;
+  line-height: 1.6;
+}
+
 .empty-state {
   display: grid;
   justify-items: start;
@@ -913,13 +1087,16 @@ h3 {
   .form-grid,
   .library-filter-grid,
   .library-content,
-  .recommendation-controls {
+  .recommendation-controls,
+  .manual-recipe-grid,
+  .data-card-grid {
     grid-template-columns: 1fr;
   }
 
   .today-form__footer,
   .library-filter-footer,
-  .recommendation-result__header {
+  .recommendation-result__header,
+  .manual-recipe-actions {
     align-items: stretch;
     flex-direction: column;
   }
