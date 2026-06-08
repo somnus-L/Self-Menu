@@ -1,0 +1,141 @@
+[
+  {
+    "id": "howtocook-xiaochao-huangniurou",
+    "name": "小炒黄牛肉",
+    "category": "meat",
+    "cuisines": ["湘菜"],
+    "provinces": ["湖南"],
+    "tastes": ["香辣", "家常"],
+    "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "source": {
+      "type": "howtocook",
+      "path": "dishes/meat_dish/小炒黄牛肉/小炒黄牛肉.md",
+      "url": "https://github.com/Anduin2017/HowToCook"
+    },
+    "serving": { "basePeople": 2.5, "portionLabel": "2-3人份" },
+    "ingredients": [
+      { "name": "黄牛肉", "amount": 300, "unit": "g", "role": "main" },
+      { "name": "青椒", "amount": 4, "unit": "个", "role": "side" },
+      { "name": "小米辣", "amount": 4, "unit": "个", "role": "side" },
+      { "name": "生抽", "amount": 15, "unit": "ml", "role": "seasoning" }
+    ],
+    "estimatedCalories": { "totalKcal": 620, "source": "manual", "confidence": "medium" },
+    "cooking": { "minutes": 35, "difficulty": 3, "methods": ["炒"] },
+    "recommendation": {
+      "mealTypes": ["lunch"],
+      "isCurated": true,
+      "digestionBurden": "medium",
+      "oilLevel": "medium",
+      "spiceLevel": "hot"
+    },
+    "steps": ["牛肉切片腌制。", "辣椒切段。", "大火快炒至成熟。"],
+    "image": ""
+  },
+  {
+    "id": "howtocook-duojiao-yutou",
+    "name": "剁椒鱼头",
+    "category": "aquatic",
+    "cuisines": ["湘菜"],
+    "provinces": ["湖南"],
+    "tastes": ["香辣", "鲜香"],
+    "seasons": [1, 2, 3, 4, 5, 9, 10, 11, 12],
+    "source": { "type": "howtocook", "path": "dishes/aquatic/剁椒鱼头/剁椒鱼头.md" },
+    "serving": { "basePeople": 2.5, "portionLabel": "2-3人份" },
+    "ingredients": [
+      { "name": "鱼头", "amount": 1, "unit": "个", "role": "main" },
+      { "name": "剁椒", "amount": 60, "unit": "g", "role": "seasoning" },
+      { "name": "姜", "amount": 15, "unit": "g", "role": "seasoning" }
+    ],
+    "estimatedCalories": { "totalKcal": 580, "source": "manual", "confidence": "medium" },
+    "cooking": { "minutes": 50, "difficulty": 3, "methods": ["蒸"] },
+    "recommendation": {
+      "mealTypes": ["lunch"],
+      "isCurated": true,
+      "digestionBurden": "medium",
+      "oilLevel": "medium",
+      "spiceLevel": "hot"
+    },
+    "steps": ["鱼头处理干净。", "铺剁椒和姜。", "大火蒸熟。"],
+    "image": ""
+  },
+  {
+    "id": "howtocook-shousi-baocai",
+    "name": "手撕包菜",
+    "category": "vegetable",
+    "cuisines": ["湘菜", "家常菜"],
+    "provinces": ["湖南"],
+    "tastes": ["家常", "微辣"],
+    "seasons": [1, 2, 3, 4, 10, 11, 12],
+    "source": { "type": "howtocook", "path": "dishes/vegetable_dish/手撕包菜/手撕包菜.md" },
+    "serving": { "basePeople": 2.5, "portionLabel": "2-3人份" },
+    "ingredients": [
+      { "name": "包菜", "amount": 1, "unit": "颗", "role": "main" },
+      { "name": "蒜", "amount": 4, "unit": "颗", "role": "seasoning" },
+      { "name": "干辣椒", "amount": 3, "unit": "个", "role": "seasoning" }
+    ],
+    "estimatedCalories": { "totalKcal": 240, "source": "manual", "confidence": "medium" },
+    "cooking": { "minutes": 12, "difficulty": 1, "methods": ["炒"] },
+    "recommendation": {
+      "mealTypes": ["lunch", "dinner"],
+      "isCurated": true,
+      "digestionBurden": "light",
+      "oilLevel": "low",
+      "spiceLevel": "mild"
+    },
+    "steps": ["包菜撕片。", "爆香蒜和干辣椒。", "大火快炒。"],
+    "image": ""
+  },
+  {
+    "id": "custom-donggua-wanzi-tang",
+    "name": "冬瓜丸子汤",
+    "category": "soup",
+    "cuisines": ["家常菜"],
+    "provinces": ["湖南", "湖北", "江西"],
+    "tastes": ["清淡", "鲜香"],
+    "seasons": [5, 6, 7, 8, 9],
+    "source": { "type": "custom" },
+    "serving": { "basePeople": 2.5, "portionLabel": "2-3人份" },
+    "ingredients": [
+      { "name": "冬瓜", "amount": 400, "unit": "g", "role": "main" },
+      { "name": "猪肉末", "amount": 150, "unit": "g", "role": "main" },
+      { "name": "姜", "amount": 10, "unit": "g", "role": "seasoning" }
+    ],
+    "estimatedCalories": { "totalKcal": 360, "source": "manual", "confidence": "medium" },
+    "cooking": { "minutes": 25, "difficulty": 2, "methods": ["煮"] },
+    "recommendation": {
+      "mealTypes": ["lunch", "dinner"],
+      "isCurated": true,
+      "digestionBurden": "light",
+      "oilLevel": "low",
+      "spiceLevel": "none"
+    },
+    "steps": ["冬瓜切片。", "肉末调味成丸。", "煮至冬瓜透明。"],
+    "image": ""
+  },
+  {
+    "id": "custom-niunai-yanmai",
+    "name": "牛奶燕麦",
+    "category": "breakfast",
+    "cuisines": ["家常菜"],
+    "provinces": ["全国"],
+    "tastes": ["清淡", "甜口"],
+    "seasons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "source": { "type": "custom" },
+    "serving": { "basePeople": 1, "portionLabel": "1人份" },
+    "ingredients": [
+      { "name": "燕麦", "amount": 40, "unit": "g", "role": "main" },
+      { "name": "牛奶", "amount": 250, "unit": "ml", "role": "main" }
+    ],
+    "estimatedCalories": { "totalKcal": 280, "source": "manual", "confidence": "medium" },
+    "cooking": { "minutes": 8, "difficulty": 1, "methods": ["煮"] },
+    "recommendation": {
+      "mealTypes": ["breakfast"],
+      "isCurated": true,
+      "digestionBurden": "light",
+      "oilLevel": "low",
+      "spiceLevel": "none"
+    },
+    "steps": ["牛奶加热。", "加入燕麦煮至软糯。"],
+    "image": ""
+  }
+]

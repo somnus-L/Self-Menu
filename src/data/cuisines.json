@@ -1,0 +1,6 @@
+[
+  { "name": "湘菜", "provinces": ["湖南"], "defaultTastes": ["香辣", "酸辣", "家常"] },
+  { "name": "川菜", "provinces": ["四川", "重庆"], "defaultTastes": ["麻辣", "香辣", "家常"] },
+  { "name": "粤菜", "provinces": ["广东"], "defaultTastes": ["清淡", "鲜香"] },
+  { "name": "家常菜", "provinces": ["全国"], "defaultTastes": ["家常", "清淡"] }
+]

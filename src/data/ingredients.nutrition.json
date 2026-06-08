@@ -1,0 +1,16 @@
+[
+  { "name": "黄牛肉", "kcalPer100g": 125, "aliases": ["牛肉"] },
+  { "name": "鱼头", "kcalPer100g": 110, "aliases": ["花鲢鱼头", "胖头鱼头"] },
+  { "name": "包菜", "kcalPer100g": 24, "aliases": ["卷心菜"] },
+  { "name": "冬瓜", "kcalPer100g": 10 },
+  { "name": "猪肉末", "kcalPer100g": 260, "aliases": ["肉末"] },
+  { "name": "燕麦", "kcalPer100g": 380 },
+  { "name": "牛奶", "kcalPer100ml": 54 },
+  { "name": "青椒", "kcalPerUnit": 15, "unit": "个" },
+  { "name": "小米辣", "kcalPerUnit": 4, "unit": "个" },
+  { "name": "蒜", "kcalPerUnit": 5, "unit": "颗" },
+  { "name": "姜", "kcalPer100g": 46 },
+  { "name": "剁椒", "kcalPer100g": 38 },
+  { "name": "生抽", "kcalPer100ml": 65 },
+  { "name": "干辣椒", "kcalPerUnit": 3, "unit": "个" }
+]

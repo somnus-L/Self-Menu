@@ -1,0 +1,26 @@
+{
+  "defaultCuisine": "湘菜",
+  "defaultProvince": "湖南",
+  "defaultPeopleCount": 2,
+  "calorieRatios": {
+    "breakfast": 0.25,
+    "lunch": 0.45,
+    "dinner": 0.3
+  },
+  "timeDefaults": {
+    "breakfast": { "min": 10, "max": 20 },
+    "lunch": { "min": 45, "max": 75 },
+    "dinner": { "min": 20, "max": 40 }
+  },
+  "fallbackOrder": ["cuisine", "province", "season", "time", "taste"],
+  "seasoningScaleExponent": 0.7,
+  "weights": {
+    "taste": 9,
+    "cuisine": 7,
+    "province": 4,
+    "season": 5,
+    "ingredient": 6,
+    "time": 3,
+    "dinnerLightness": 8
+  }
+}
