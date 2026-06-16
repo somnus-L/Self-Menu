@@ -101,7 +101,7 @@ function dishIds(dishes: Dish[]) {
 }
 
 describe("recommendMeal", () => {
-  it("builds lunch as two meat or aquatic dishes, one vegetable, and one soup without duplicates", () => {
+  it("builds lunch as one dish from each food category without duplicates", () => {
     const result = recommendMeal(
       [
         dish({ id: "beef", category: "meat", ingredients: ["牛肉"] }),
@@ -116,7 +116,8 @@ describe("recommendMeal", () => {
     expect(result.missingSlots).toEqual([]);
     expect(result.dishes).toHaveLength(4);
     expect(new Set(dishIds(result.dishes)).size).toBe(4);
-    expect(result.dishes.filter((item) => item.category === "meat" || item.category === "aquatic")).toHaveLength(2);
+    expect(result.dishes.filter((item) => item.category === "meat")).toHaveLength(1);
+    expect(result.dishes.filter((item) => item.category === "aquatic")).toHaveLength(1);
     expect(result.dishes.filter((item) => item.category === "vegetable")).toHaveLength(1);
     expect(result.dishes.filter((item) => item.category === "soup")).toHaveLength(1);
   });
@@ -137,7 +138,8 @@ describe("recommendMeal", () => {
     expect(dishIds(result.dishes)).toContain("locked-greens");
     expect(dishIds(result.dishes)).not.toContain("other-greens");
     expect(result.missingSlots).toEqual([]);
-    expect(result.dishes.filter((item) => item.category === "meat" || item.category === "aquatic")).toHaveLength(2);
+    expect(result.dishes.filter((item) => item.category === "meat")).toHaveLength(1);
+    expect(result.dishes.filter((item) => item.category === "aquatic")).toHaveLength(1);
     expect(result.dishes.filter((item) => item.category === "vegetable")).toHaveLength(1);
     expect(result.dishes.filter((item) => item.category === "soup")).toHaveLength(1);
   });
@@ -191,7 +193,8 @@ describe("recommendMeal", () => {
     );
 
     expect(dishIds(result.dishes)).toContain("locked-cantonese-fish");
-    expect(result.dishes.filter((item) => item.category === "meat" || item.category === "aquatic")).toHaveLength(2);
+    expect(result.dishes.filter((item) => item.category === "meat")).toHaveLength(1);
+    expect(result.dishes.filter((item) => item.category === "aquatic")).toHaveLength(1);
     expect(result.relaxed).toEqual(["cuisine"]);
     expect(result.missingSlots).toEqual([]);
   });
@@ -358,7 +361,7 @@ describe("recommendMeal", () => {
     );
 
     expect(dishIds(result.dishes)).not.toContain("locked-pork");
-    expect(result.missingSlots).toEqual(["meatOrAquatic"]);
+    expect(result.missingSlots).toEqual(["meat"]);
   });
 
   it("does not overfill lunch when too many locked dishes target the same slot", () => {
@@ -397,7 +400,8 @@ describe("recommendMeal", () => {
 
     expect(result.dishes).toHaveLength(4);
     expect(dishIds(result.dishes)).not.toContain("locked-breakfast");
-    expect(result.dishes.filter((item) => item.category === "meat" || item.category === "aquatic")).toHaveLength(2);
+    expect(result.dishes.filter((item) => item.category === "meat")).toHaveLength(1);
+    expect(result.dishes.filter((item) => item.category === "aquatic")).toHaveLength(1);
     expect(result.dishes.filter((item) => item.category === "vegetable")).toHaveLength(1);
     expect(result.dishes.filter((item) => item.category === "soup")).toHaveLength(1);
     expect(result.relaxed).toEqual([]);
@@ -440,7 +444,25 @@ describe("recommendMeal", () => {
     expect(result.missingSlots).toEqual([]);
   });
 
-  it("can fill a slot with repeated main ingredients when no alternative exists", () => {
+  it("prefers candidates that avoid repeating similar ingredient groups", () => {
+    const result = recommendMeal(
+      [
+        dish({ id: "oil-shrimp", name: "油焖大虾", category: "aquatic", ingredients: ["大虾"] }),
+        dish({ id: "crayfish", name: "小龙虾", category: "aquatic", ingredients: ["小龙虾"] }),
+        dish({ id: "beef", name: "小炒牛肉", category: "meat", ingredients: ["牛肉"] }),
+        dish({ id: "greens", category: "vegetable", ingredients: ["菜心"] }),
+        dish({ id: "soup", category: "soup", ingredients: ["番茄"] }),
+      ],
+      rules,
+      input({ seed: 1 }),
+    );
+
+    expect(result.dishes.filter((item) => item.id === "oil-shrimp" || item.id === "crayfish")).toHaveLength(1);
+    expect(dishIds(result.dishes)).toContain("beef");
+    expect(result.missingSlots).toEqual([]);
+  });
+
+  it("does not fill a missing food category by repeating another category", () => {
     const result = recommendMeal(
       [
         dish({ id: "beef-one", category: "meat", ingredients: ["牛肉"] }),
@@ -452,8 +474,24 @@ describe("recommendMeal", () => {
       input({ seed: 1 }),
     );
 
-    expect(result.dishes.filter((item) => item.id.startsWith("beef-"))).toHaveLength(2);
-    expect(result.missingSlots).toEqual([]);
+    expect(result.dishes.filter((item) => item.id.startsWith("beef-"))).toHaveLength(1);
+    expect(result.missingSlots).toEqual(["aquatic"]);
+  });
+
+  it("does not fill a missing food category by repeating a similar aquatic group", () => {
+    const result = recommendMeal(
+      [
+        dish({ id: "oil-shrimp", name: "油焖大虾", category: "aquatic", ingredients: ["大虾"] }),
+        dish({ id: "crayfish", name: "小龙虾", category: "aquatic", ingredients: ["小龙虾"] }),
+        dish({ id: "greens", category: "vegetable", ingredients: ["菜心"] }),
+        dish({ id: "soup", category: "soup", ingredients: ["番茄"] }),
+      ],
+      rules,
+      input({ seed: 1 }),
+    );
+
+    expect(result.dishes.filter((item) => item.id === "oil-shrimp" || item.id === "crayfish")).toHaveLength(1);
+    expect(result.missingSlots).toEqual(["meat"]);
   });
 
   it("does not block recommendations when calories are missing and totals only known dish calories", () => {

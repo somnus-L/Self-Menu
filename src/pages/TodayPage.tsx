@@ -45,14 +45,52 @@ function dishMatchesQuery(dish: Dish, query: string): boolean {
   return searchableValues.some((value) => normalizeSearchText(value).includes(normalizedQuery));
 }
 
-function rotateDishes(dishes: Dish[], seed: number): Dish[] {
-  if (dishes.length < 2) {
-    return dishes;
+function oneDishPerCategory(dishes: Dish[]): Dish[] {
+  const seenCategories = new Set<Dish["category"]>();
+  const selected: Dish[] = [];
+
+  for (const dish of dishes) {
+    if (seenCategories.has(dish.category)) {
+      continue;
+    }
+
+    seenCategories.add(dish.category);
+    selected.push(dish);
   }
 
-  const offset = seed % dishes.length;
+  return selected;
+}
 
-  return [...dishes.slice(offset), ...dishes.slice(0, offset)];
+function getLocalDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function hashString(value: string): number {
+  let hash = 2166136261;
+
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return hash >>> 0;
+}
+
+function sortByDailyShuffle(dishes: Dish[], dateKey: string): Dish[] {
+  return [...dishes].sort((left, right) => {
+    const leftScore = hashString(`${dateKey}:${left.id}`);
+    const rightScore = hashString(`${dateKey}:${right.id}`);
+
+    if (leftScore !== rightScore) {
+      return leftScore - rightScore;
+    }
+
+    return left.id.localeCompare(right.id);
+  });
 }
 
 function DishGrid({
@@ -107,8 +145,8 @@ function ScaledIngredientBreakdown({ scaledDishes }: { scaledDishes: ScaledDishI
             </div>
 
             <ul>
-              {scaledDish.ingredients.map((ingredient) => (
-                <li key={`${scaledDish.dishId}-${ingredient.name}-${ingredient.unit ?? "none"}`}>
+              {scaledDish.ingredients.map((ingredient, index) => (
+                <li key={`${scaledDish.dishId}-${ingredient.name}-${ingredient.unit ?? "none"}-${index}`}>
                   <span>{ingredient.name}</span>
                   <strong>{ingredient.displayAmount}</strong>
                 </li>
@@ -125,7 +163,6 @@ export function TodayPage({ data }: TodayPageProps) {
   const { input, recommendation, updateInput, generate } = useRecommendation(data);
   const [peopleCountText, setPeopleCountText] = useState(() => String(input.peopleCount));
   const [query, setQuery] = useState("");
-  const [candidateSeed, setCandidateSeed] = useState(0);
 
   useEffect(() => {
     setPeopleCountText(String(input.peopleCount));
@@ -141,13 +178,14 @@ export function TodayPage({ data }: TodayPageProps) {
     () => data.dishes.filter((dish) => dish.recommendation.mealTypes.includes("lunch")),
     [data.dishes],
   );
+  const candidateDateKey = getLocalDateKey(new Date());
   const visibleCandidates = useMemo(() => {
     const matches = query.trim()
       ? lunchDishes.filter((dish) => dishMatchesQuery(dish, query))
       : lunchDishes;
 
-    return rotateDishes(matches, candidateSeed).slice(0, 4);
-  }, [candidateSeed, lunchDishes, query]);
+    return oneDishPerCategory(sortByDailyShuffle(matches, candidateDateKey)).slice(0, 4);
+  }, [candidateDateKey, lunchDishes, query]);
   const activeChips = useMemo(() => {
     const chips = [
       input.cuisine ? `菜系 ${input.cuisine}` : "不限菜系",
@@ -229,7 +267,7 @@ export function TodayPage({ data }: TodayPageProps) {
       <div className="recommendation-panel">
         <div className="recommendation-panel__copy">
           <p className="section-kicker">今日推荐</p>
-          <h1 id="today-heading">今天午餐吃什么？</h1>
+          <h1 id="today-heading">今日午膳何如？</h1>
           <p>按默认湘菜偏好生成一桌家常午餐，并把菜谱用量合并成可直接采购的清单。</p>
         </div>
 
@@ -310,14 +348,6 @@ export function TodayPage({ data }: TodayPageProps) {
       <section className="candidate-panel" aria-labelledby="candidate-heading">
         <div className="recipe-section__header">
           <h2 id="candidate-heading">午餐探索</h2>
-          <button
-            className="secondary-action"
-            onClick={() => setCandidateSeed((seed) => seed + 1)}
-            type="button"
-          >
-            <Shuffle size={17} aria-hidden="true" />
-            随机推荐
-          </button>
         </div>
 
         <div className="recommendation-controls" aria-label="推荐入口">

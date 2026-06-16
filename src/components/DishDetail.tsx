@@ -56,75 +56,77 @@ export function DishDetail({ dish }: DishDetailProps) {
         </div>
       </div>
 
-      <dl className="dish-detail__stats">
-        <div>
-          <dt>
-            <Soup size={16} aria-hidden="true" />
-            菜系地区
-          </dt>
-          <dd>
-            {joinOrFallback(dish.cuisines, "菜系待补")} / {joinOrFallback(dish.provinces, "地区待补")}
-          </dd>
-        </div>
-        <div>
-          <dt>
-            <UsersRound size={16} aria-hidden="true" />
-            基础份量
-          </dt>
-          <dd>
-            {dish.serving.portionLabel || "份量待补"} / {dish.serving.basePeople} 人基准
-          </dd>
-        </div>
-        <div>
-          <dt>
-            <Clock3 size={16} aria-hidden="true" />
-            时间做法
-          </dt>
-          <dd>
-            {timeLabel} / {methodLabel}
-          </dd>
-        </div>
-        <div>
-          <dt>
-            <Flame size={16} aria-hidden="true" />
-            热量估算
-          </dt>
-          <dd>{caloriesLabel}</dd>
-        </div>
-      </dl>
+      <div className="dish-detail__scroll" role="region" aria-label={`${dish.name}详情内容`}>
+        <dl className="dish-detail__stats">
+          <div>
+            <dt>
+              <Soup size={16} aria-hidden="true" />
+              菜系地区
+            </dt>
+            <dd>
+              {joinOrFallback(dish.cuisines, "菜系待补")} / {joinOrFallback(dish.provinces, "地区待补")}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <UsersRound size={16} aria-hidden="true" />
+              基础份量
+            </dt>
+            <dd>
+              {dish.serving.portionLabel || "份量待补"} / {dish.serving.basePeople} 人基准
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Clock3 size={16} aria-hidden="true" />
+              时间做法
+            </dt>
+            <dd>
+              {timeLabel} / {methodLabel}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Flame size={16} aria-hidden="true" />
+              热量估算
+            </dt>
+            <dd>{caloriesLabel}</dd>
+          </div>
+        </dl>
 
-      <section className="dish-detail__section" aria-labelledby={`${dish.id}-ingredients-heading`}>
-        <h3 id={`${dish.id}-ingredients-heading`}>用料</h3>
-        {dish.ingredients.length > 0 ? (
-          <ul className="dish-detail__ingredients">
-            {dish.ingredients.map((ingredient) => (
-              <li key={`${dish.id}-${ingredient.name}-${ingredient.role}`}>
-                <span>{ingredient.name}</span>
-                <strong>{formatIngredientAmount(ingredient)}</strong>
-                <em>{INGREDIENT_ROLE_LABELS[ingredient.role]}</em>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>暂未收录用料。</p>
-        )}
-      </section>
+        <section className="dish-detail__section" aria-labelledby={`${dish.id}-ingredients-heading`}>
+          <h3 id={`${dish.id}-ingredients-heading`}>用料</h3>
+          {dish.ingredients.length > 0 ? (
+            <ul className="dish-detail__ingredients">
+              {dish.ingredients.map((ingredient) => (
+                <li key={`${dish.id}-${ingredient.name}-${ingredient.role}`}>
+                  <span>{ingredient.name}</span>
+                  <strong>{formatIngredientAmount(ingredient)}</strong>
+                  <em>{INGREDIENT_ROLE_LABELS[ingredient.role]}</em>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>暂未收录用料。</p>
+          )}
+        </section>
 
-      <section className="dish-detail__section" aria-labelledby={`${dish.id}-steps-heading`}>
-        <h3 id={`${dish.id}-steps-heading`}>
-          <MapPin size={16} aria-hidden="true" />
-          做法步骤
-        </h3>
-        {dish.steps && dish.steps.length > 0 ? (
-          <ol className="dish-detail__steps">
-            {dish.steps.map((step, index) => (
-              <li key={`${dish.id}-step-${index}`}>{step}</li>
-            ))}
-          </ol>
-        ) : (
-          <p>暂未收录详细步骤。</p>
-        )}
-      </section>
+        <section className="dish-detail__section" aria-labelledby={`${dish.id}-steps-heading`}>
+          <h3 id={`${dish.id}-steps-heading`}>
+            <MapPin size={16} aria-hidden="true" />
+            做法步骤
+          </h3>
+          {dish.steps && dish.steps.length > 0 ? (
+            <ol className="dish-detail__steps">
+              {dish.steps.map((step, index) => (
+                <li key={`${dish.id}-step-${index}`}>{step}</li>
+              ))}
+            </ol>
+          ) : (
+            <p>暂未收录详细步骤。</p>
+          )}
+        </section>
+      </div>
     </aside>
   );
 }

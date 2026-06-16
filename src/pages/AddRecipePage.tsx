@@ -142,7 +142,7 @@ export function AddRecipePage() {
           </label>
 
           <label className="form-field" htmlFor="manual-recipe-category">
-            分类
+            食材类型
             <select
               id="manual-recipe-category"
               value={category}

@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "import:howtocook": "node scripts/import-howtocook.mjs",
+    "generate:dish-images": "node scripts/generate-dish-images.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:watch": "vitest",

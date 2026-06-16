@@ -1,12 +1,32 @@
 import type { AppRules, Dish, MealRecommendation, RecommendationInput, RelaxedConstraint } from "./types";
 
-type LunchSlot = "meatOrAquatic" | "vegetable" | "soup";
+type LunchSlot = "meat" | "aquatic" | "vegetable" | "soup";
 
 const LUNCH_REQUIREMENTS: Record<LunchSlot, number> = {
-  meatOrAquatic: 2,
+  meat: 1,
+  aquatic: 1,
   vegetable: 1,
   soup: 1,
 };
+const SIMILAR_INGREDIENT_RULES: Array<{
+  key: string;
+  ingredientPattern: RegExp;
+  namePattern?: RegExp;
+}> = [
+  { key: "shrimp", ingredientPattern: /虾|龙虾/, namePattern: /虾|龙虾/ },
+  { key: "crab", ingredientPattern: /蟹|螃蟹/, namePattern: /蟹|螃蟹/ },
+  { key: "fish", ingredientPattern: /鱼|鲈|鳊|鲤|鲫|鳜|鳕|黄鱼|鱼头|带鱼|草鱼|桂鱼/ },
+  { key: "beef", ingredientPattern: /牛|肥牛|牛腩|牛柳|牛排/, namePattern: /牛肉|牛腩|肥牛|牛柳|牛排/ },
+  { key: "pork", ingredientPattern: /猪|五花肉|排骨|肉末|肉馅|猪蹄|蹄花/, namePattern: /猪肉|五花肉|排骨|肉末|肉馅|猪蹄|蹄花/ },
+  { key: "lamb", ingredientPattern: /羊|羊肉|羊排|羊腩/, namePattern: /羊肉|羊排|羊腩/ },
+  { key: "chicken", ingredientPattern: /鸡肉|鸡翅|鸡腿|鸡爪|鸡胸|鸡丁|鸡肝|仔鸡|整鸡|土鸡|鸡丝|滑鸡/, namePattern: /鸡肉|鸡翅|鸡腿|鸡爪|鸡丁|鸡肝|仔鸡|口水鸡|滑鸡/ },
+  { key: "duck", ingredientPattern: /鸭|鸭肉|鸭腿|鸭血/, namePattern: /鸭/ },
+  { key: "egg", ingredientPattern: /鸡蛋|鸭蛋|皮蛋|鹌鹑蛋/, namePattern: /鸡蛋|鸭蛋|皮蛋|蛋花|金钱蛋|温泉蛋|苏格兰蛋/ },
+  { key: "tofu", ingredientPattern: /豆腐|豆干|豆皮|腐竹|千张|豆泡/, namePattern: /豆腐|豆干|腐竹|千张/ },
+  { key: "mushroom", ingredientPattern: /菇|蘑菇|香菇|金针菇|杏鲍菇|平菇/, namePattern: /菇|蘑菇|香菇|金针菇|杏鲍菇|平菇/ },
+  { key: "potato", ingredientPattern: /土豆|马铃薯/, namePattern: /土豆|马铃薯/ },
+  { key: "eggplant", ingredientPattern: /茄子/, namePattern: /茄子/ },
+];
 
 function normalize(value: string): string {
   return value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\s+/g, "");
@@ -89,16 +109,13 @@ function passesNonRelaxableFilters(dish: Dish, input: RecommendationInput): bool
 }
 
 function lunchSlotFor(dish: Dish): LunchSlot | undefined {
-  if (dish.category === "meat" || dish.category === "aquatic") {
-    return "meatOrAquatic";
-  }
-
-  if (dish.category === "vegetable") {
-    return "vegetable";
-  }
-
-  if (dish.category === "soup") {
-    return "soup";
+  if (
+    dish.category === "meat" ||
+    dish.category === "aquatic" ||
+    dish.category === "vegetable" ||
+    dish.category === "soup"
+  ) {
+    return dish.category;
   }
 
   return undefined;
@@ -118,6 +135,27 @@ function hasMainIngredientConflict(dish: Dish, usedMainIngredients: Set<string>)
 function addMainIngredients(dish: Dish, usedMainIngredients: Set<string>): void {
   for (const ingredient of mainIngredientKeys(dish)) {
     usedMainIngredients.add(ingredient);
+  }
+}
+
+function similarityKeys(dish: Dish): string[] {
+  const mainIngredients = mainIngredientKeys(dish);
+  const normalizedName = normalize(dish.name);
+
+  return SIMILAR_INGREDIENT_RULES.filter(
+    (rule) =>
+      mainIngredients.some((ingredient) => rule.ingredientPattern.test(ingredient)) ||
+      (rule.namePattern !== undefined && rule.namePattern.test(normalizedName)),
+  ).map((rule) => rule.key);
+}
+
+function hasSimilarityConflict(dish: Dish, usedSimilarityKeys: Set<string>): boolean {
+  return similarityKeys(dish).some((key) => usedSimilarityKeys.has(key));
+}
+
+function addSimilarityKeys(dish: Dish, usedSimilarityKeys: Set<string>): void {
+  for (const key of similarityKeys(dish)) {
+    usedSimilarityKeys.add(key);
   }
 }
 
@@ -198,11 +236,14 @@ function selectDish(
   input: RecommendationInput,
   usedDishIds: Set<string>,
   usedMainIngredients: Set<string>,
+  usedSimilarityKeys: Set<string>,
   random: () => number,
 ): Dish | undefined {
   const available = candidates.filter((dish) => !usedDishIds.has(dish.id));
   const withoutMainIngredientConflict = available.filter((dish) => !hasMainIngredientConflict(dish, usedMainIngredients));
-  const selectable = withoutMainIngredientConflict.length > 0 ? withoutMainIngredientConflict : available;
+  const mainIngredientSelectable = withoutMainIngredientConflict.length > 0 ? withoutMainIngredientConflict : available;
+  const withoutSimilarityConflict = mainIngredientSelectable.filter((dish) => !hasSimilarityConflict(dish, usedSimilarityKeys));
+  const selectable = withoutSimilarityConflict.length > 0 ? withoutSimilarityConflict : mainIngredientSelectable;
 
   if (selectable.length === 0) {
     return undefined;
@@ -313,13 +354,15 @@ function buildLunchRecommendation(
   const selected = [...lockedSelection.selected];
   const usedDishIds = new Set(selected.map((dish) => dish.id));
   const usedMainIngredients = new Set<string>();
+  const usedSimilarityKeys = new Set<string>();
   const remaining = { ...lockedSelection.remaining };
 
   for (const lockedDish of selected) {
     addMainIngredients(lockedDish, usedMainIngredients);
+    addSimilarityKeys(lockedDish, usedSimilarityKeys);
   }
 
-  for (const slot of ["meatOrAquatic", "vegetable", "soup"] as const) {
+  for (const slot of ["meat", "aquatic", "vegetable", "soup"] as const) {
     while (remaining[slot] > 0) {
       const selectedDish = selectDish(
         candidates.filter((dish) => lunchSlotFor(dish) === slot),
@@ -327,6 +370,7 @@ function buildLunchRecommendation(
         input,
         usedDishIds,
         usedMainIngredients,
+        usedSimilarityKeys,
         random,
       );
 
@@ -337,6 +381,7 @@ function buildLunchRecommendation(
       selected.push(selectedDish);
       usedDishIds.add(selectedDish.id);
       addMainIngredients(selectedDish, usedMainIngredients);
+      addSimilarityKeys(selectedDish, usedSimilarityKeys);
       remaining[slot] -= 1;
     }
   }
@@ -357,13 +402,15 @@ function buildFlexibleRecommendation(
   const selected = [...lockedDishes];
   const usedDishIds = new Set(selected.map((dish) => dish.id));
   const usedMainIngredients = new Set<string>();
+  const usedSimilarityKeys = new Set<string>();
 
   for (const lockedDish of lockedDishes) {
     addMainIngredients(lockedDish, usedMainIngredients);
+    addSimilarityKeys(lockedDish, usedSimilarityKeys);
   }
 
   if (selected.length === 0) {
-    const selectedDish = selectDish(candidates, rules, input, usedDishIds, usedMainIngredients, random);
+    const selectedDish = selectDish(candidates, rules, input, usedDishIds, usedMainIngredients, usedSimilarityKeys, random);
     if (selectedDish) {
       selected.push(selectedDish);
     }
@@ -377,8 +424,11 @@ function buildFlexibleRecommendation(
 
 function missingLunchSlots(remaining: Record<LunchSlot, number>): string[] {
   const missingSlots: string[] = [];
-  for (let index = 0; index < remaining.meatOrAquatic; index += 1) {
-    missingSlots.push("meatOrAquatic");
+  for (let index = 0; index < remaining.meat; index += 1) {
+    missingSlots.push("meat");
+  }
+  for (let index = 0; index < remaining.aquatic; index += 1) {
+    missingSlots.push("aquatic");
   }
   for (let index = 0; index < remaining.vegetable; index += 1) {
     missingSlots.push("vegetable");

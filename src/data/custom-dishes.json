@@ -1,1 +1,157 @@
-[]
+[
+  {
+    "id": "custom-donggua-wanzi-tang",
+    "name": "冬瓜丸子汤",
+    "category": "soup",
+    "cuisines": [
+      "家常菜"
+    ],
+    "provinces": [
+      "湖南",
+      "湖北",
+      "江西"
+    ],
+    "tastes": [
+      "清淡",
+      "鲜香"
+    ],
+    "seasons": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "source": {
+      "type": "custom"
+    },
+    "serving": {
+      "basePeople": 2.5,
+      "portionLabel": "2-3人份"
+    },
+    "ingredients": [
+      {
+        "name": "冬瓜",
+        "amount": 400,
+        "unit": "g",
+        "role": "main"
+      },
+      {
+        "name": "猪肉末",
+        "amount": 150,
+        "unit": "g",
+        "role": "main"
+      },
+      {
+        "name": "姜",
+        "amount": 10,
+        "unit": "g",
+        "role": "seasoning"
+      }
+    ],
+    "estimatedCalories": {
+      "totalKcal": 360,
+      "source": "manual",
+      "confidence": "medium"
+    },
+    "cooking": {
+      "minutes": 25,
+      "difficulty": 2,
+      "methods": [
+        "煮"
+      ]
+    },
+    "recommendation": {
+      "mealTypes": [
+        "lunch",
+        "dinner"
+      ],
+      "isCurated": true,
+      "digestionBurden": "light",
+      "oilLevel": "low",
+      "spiceLevel": "none"
+    },
+    "steps": [
+      "冬瓜切片。",
+      "肉末调味成丸。",
+      "煮至冬瓜透明。"
+    ],
+    "image": "/dish-images/custom-donggua-wanzi-tang.image2.png"
+  },
+  {
+    "id": "custom-niunai-yanmai",
+    "name": "牛奶燕麦",
+    "category": "breakfast",
+    "cuisines": [
+      "家常菜"
+    ],
+    "provinces": [
+      "全国"
+    ],
+    "tastes": [
+      "清淡",
+      "甜口"
+    ],
+    "seasons": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "source": {
+      "type": "custom"
+    },
+    "serving": {
+      "basePeople": 1,
+      "portionLabel": "1人份"
+    },
+    "ingredients": [
+      {
+        "name": "燕麦",
+        "amount": 40,
+        "unit": "g",
+        "role": "main"
+      },
+      {
+        "name": "牛奶",
+        "amount": 250,
+        "unit": "ml",
+        "role": "main"
+      }
+    ],
+    "estimatedCalories": {
+      "totalKcal": 280,
+      "source": "manual",
+      "confidence": "medium"
+    },
+    "cooking": {
+      "minutes": 8,
+      "difficulty": 1,
+      "methods": [
+        "煮"
+      ]
+    },
+    "recommendation": {
+      "mealTypes": [
+        "breakfast"
+      ],
+      "isCurated": true,
+      "digestionBurden": "light",
+      "oilLevel": "low",
+      "spiceLevel": "none"
+    },
+    "steps": [
+      "牛奶加热。",
+      "加入燕麦煮至软糯。"
+    ],
+    "image": "/dish-images/custom-niunai-yanmai.image2.png"
+  }
+]

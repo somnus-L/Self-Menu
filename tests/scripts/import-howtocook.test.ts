@@ -49,9 +49,9 @@ describe("import-howtocook", () => {
         id: "howtocook-dishes-meat_dish-小炒黄牛肉-小炒黄牛肉",
         name: "小炒黄牛肉",
         category: "meat",
-        cuisines: [],
-        provinces: [],
-        tastes: [],
+        cuisines: ["湘菜"],
+        provinces: ["湖南"],
+        tastes: ["家常", "鲜香"],
         seasons: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
         source: {
           type: "howtocook",
@@ -68,13 +68,13 @@ describe("import-howtocook", () => {
           source: "recipe",
           confidence: "medium",
         },
-        cooking: { difficulty: 3, methods: [] },
+        cooking: { minutes: 40, difficulty: 3, methods: ["炒"] },
         recommendation: {
           mealTypes: ["lunch"],
           isCurated: false,
-          digestionBurden: "medium",
+          digestionBurden: "heavy",
           oilLevel: "medium",
-          spiceLevel: "medium",
+          spiceLevel: "none",
         },
         steps: ["黄牛肉切薄片。", "青椒切段。", "热锅下油，大火快炒至牛肉变色。"],
       });
@@ -128,6 +128,48 @@ describe("import-howtocook", () => {
         "howtocook-dishes-vegetable_dish-家常小炒-家常小炒",
       ]);
       expect(new Set(dishes.map((dish) => dish.id)).size).toBe(2);
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("imports extra HowToCook directories and skips templates", async () => {
+    const tmp = await createTempSource();
+
+    try {
+      await writeRecipe(
+        tmp,
+        "dishes/condiment/油泼辣子/油泼辣子.md",
+        ["# 油泼辣子的做法", "", "## 计算", "", "- 辣椒面 100g", "", "## 操作", "", "1. 泼热油。"].join(
+          "\n",
+        ),
+      );
+      await writeRecipe(
+        tmp,
+        "dishes/semi-finished/速冻水饺.md",
+        ["# 速冻水饺的做法", "", "## 计算", "", "- 水饺 20个", "", "## 操作", "", "1. 煮熟。"].join(
+          "\n",
+        ),
+      );
+      await writeRecipe(
+        tmp,
+        "dishes/staple_food/白米饭/白米饭.md",
+        ["# 白米饭的做法", "", "## 计算", "", "- 大米 200g", "", "## 操作", "", "1. 蒸熟。"].join(
+          "\n",
+        ),
+      );
+      await writeRecipe(
+        tmp,
+        "dishes/template/示例菜/示例菜.md",
+        ["# 示例菜的做法", "", "## 计算", "", "- 示例 1个", "", "## 操作", "", "1. 不应导入。"].join(
+          "\n",
+        ),
+      );
+
+      const dishes = await importFromTempSource(tmp);
+
+      expect(dishes.map((dish) => dish.name)).toEqual(["油泼辣子", "速冻水饺", "白米饭"]);
+      expect(dishes.map((dish) => dish.category)).toEqual(["staple", "staple", "staple"]);
     } finally {
       await rm(tmp, { recursive: true, force: true });
     }
@@ -230,9 +272,87 @@ describe("import-howtocook", () => {
     }
   });
 
-  it("fails cleanly for amount plus unsupported ingredient units", async () => {
+  it("parses colon and equals ingredient quantity separators", async () => {
     const tmp = await createTempSource();
-    const output = join(tmp, "out", "dishes.json");
+
+    try {
+      await writeRecipe(
+        tmp,
+        "dishes/aquatic/葱油鱼/葱油鱼.md",
+        [
+          "# 葱油鱼的做法",
+          "",
+          "## 计算",
+          "",
+          "- 鳊鱼：550 克",
+          "- 老豆腐：400 克",
+          "- 桂鱼 = 500g",
+          "- 小葱 = 1 根（长度为 30cm）",
+          "- 老抽：",
+          "",
+          "## 操作",
+          "",
+          "1. 蒸熟。",
+          "",
+        ].join("\n"),
+      );
+
+      const dishes = await importFromTempSource(tmp);
+
+      expect(dishes[0].ingredients).toEqual([
+        { name: "鳊鱼", amount: 550, unit: "g", role: "main" },
+        { name: "老豆腐", amount: 400, unit: "g", role: "main" },
+        { name: "桂鱼", amount: 500, unit: "g", role: "main" },
+        { name: "小葱", role: "main" },
+        { name: "老抽", role: "main" },
+      ]);
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps complete HowToCook operation text instead of dropping non-numbered instructions", async () => {
+    const tmp = await createTempSource();
+
+    try {
+      await writeRecipe(
+        tmp,
+        "dishes/meat_dish/完整步骤肉/完整步骤肉.md",
+        [
+          "# 完整步骤肉的做法",
+          "",
+          "## 计算",
+          "",
+          "- 牛肉 100g",
+          "",
+          "## 操作",
+          "",
+          "先把牛肉冲洗干净，擦干水分。",
+          "",
+          "1. 牛肉逆纹切片。",
+          "- 加入调料抓匀。",
+          "> 腌制时间可以按实际情况调整。",
+          "2. 热锅大火快炒至变色。",
+          "",
+        ].join("\n"),
+      );
+
+      const dishes = await importFromTempSource(tmp);
+
+      expect(dishes[0].steps).toEqual([
+        "先把牛肉冲洗干净，擦干水分。",
+        "牛肉逆纹切片。",
+        "加入调料抓匀。",
+        "腌制时间可以按实际情况调整。",
+        "热锅大火快炒至变色。",
+      ]);
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("imports unsupported ingredient quantities without folding amounts into ingredient names", async () => {
+    const tmp = await createTempSource();
 
     try {
       await writeRecipe(
@@ -244,222 +364,12 @@ describe("import-howtocook", () => {
           "## 计算",
           "",
           "- 大蒜 3 瓣",
-          "",
-          "## 操作",
-          "",
-          "1. 炒熟。",
-          "",
-        ].join("\n"),
-      );
-
-      await expect(runImporter(["--source", tmp, "--output", output])).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("Unsupported ingredient unit in dishes/meat_dish/蒜香肉/蒜香肉.md: - 大蒜 3 瓣"),
-      });
-    } finally {
-      await rm(tmp, { recursive: true, force: true });
-    }
-  });
-
-  it("fails cleanly for quantity-like ingredient lines with unsupported notes", async () => {
-    const tmp = await createTempSource();
-    const output = join(tmp, "out", "dishes.json");
-
-    try {
-      await writeRecipe(
-        tmp,
-        "dishes/meat_dish/蒜香肉片/蒜香肉片.md",
-        [
-          "# 蒜香肉片的做法",
-          "",
-          "## 计算",
-          "",
           "- 大蒜 3 瓣 切片",
-          "",
-          "## 操作",
-          "",
-          "1. 炒熟。",
-          "",
-        ].join("\n"),
-      );
-
-      await expect(runImporter(["--source", tmp, "--output", output])).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("Unsupported ingredient quantity in dishes/meat_dish/蒜香肉片/蒜香肉片.md: - 大蒜 3 瓣 切片"),
-      });
-    } finally {
-      await rm(tmp, { recursive: true, force: true });
-    }
-  });
-
-  it("fails cleanly for quantity words and notes that would pollute bare ingredient names", async () => {
-    const tmp = await createTempSource();
-    const output = join(tmp, "out", "dishes.json");
-
-    try {
-      await writeRecipe(
-        tmp,
-        "dishes/soup/调味汤/调味汤.md",
-        [
-          "# 调味汤的做法",
-          "",
-          "## 计算",
-          "",
           "- 盐 少许",
-          "",
-          "## 操作",
-          "",
-          "1. 煮开。",
-          "",
-        ].join("\n"),
-      );
-
-      await expect(runImporter(["--source", tmp, "--output", output])).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("Unsupported ingredient quantity in dishes/soup/调味汤/调味汤.md: - 盐 少许"),
-      });
-    } finally {
-      await rm(tmp, { recursive: true, force: true });
-    }
-  });
-
-  it("fails cleanly for adequate ingredient lines with parenthetical taste notes", async () => {
-    const tmp = await createTempSource();
-    const output = join(tmp, "out", "dishes.json");
-
-    try {
-      await writeRecipe(
-        tmp,
-        "dishes/soup/甜汤/甜汤.md",
-        [
-          "# 甜汤的做法",
-          "",
-          "## 计算",
-          "",
           "- 糖 适量（按口味）",
-          "",
-          "## 操作",
-          "",
-          "1. 煮开。",
-          "",
-        ].join("\n"),
-      );
-
-      await expect(runImporter(["--source", tmp, "--output", output])).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("Unsupported ingredient quantity in dishes/soup/甜汤/甜汤.md: - 糖 适量（按口味）"),
-      });
-    } finally {
-      await rm(tmp, { recursive: true, force: true });
-    }
-  });
-
-  it("fails cleanly for unmatched ingredient lines with whitespace", async () => {
-    const tmp = await createTempSource();
-    const output = join(tmp, "out", "dishes.json");
-
-    try {
-      await writeRecipe(
-        tmp,
-        "dishes/breakfast/鸡蛋餐/鸡蛋餐.md",
-        [
-          "# 鸡蛋餐的做法",
-          "",
-          "## 计算",
-          "",
           "- 鸡蛋 两个",
-          "",
-          "## 操作",
-          "",
-          "1. 煮熟。",
-          "",
-        ].join("\n"),
-      );
-
-      await expect(runImporter(["--source", tmp, "--output", output])).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("Unsupported ingredient quantity in dishes/breakfast/鸡蛋餐/鸡蛋餐.md: - 鸡蛋 两个"),
-      });
-    } finally {
-      await rm(tmp, { recursive: true, force: true });
-    }
-  });
-
-  it("fails cleanly for no-space Chinese quantity and unit phrases", async () => {
-    const tmp = await createTempSource();
-    const output = join(tmp, "out", "dishes.json");
-
-    try {
-      await writeRecipe(
-        tmp,
-        "dishes/breakfast/鸡蛋饼/鸡蛋饼.md",
-        [
-          "# 鸡蛋饼的做法",
-          "",
-          "## 计算",
-          "",
           "- 鸡蛋两个",
-          "",
-          "## 操作",
-          "",
-          "1. 煎熟。",
-          "",
-        ].join("\n"),
-      );
-
-      await expect(runImporter(["--source", tmp, "--output", output])).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("Unsupported ingredient quantity in dishes/breakfast/鸡蛋饼/鸡蛋饼.md: - 鸡蛋两个"),
-      });
-    } finally {
-      await rm(tmp, { recursive: true, force: true });
-    }
-  });
-
-  it("fails cleanly for no-space Chinese quantity with broader recipe units", async () => {
-    const tmp = await createTempSource();
-    const output = join(tmp, "out", "dishes.json");
-
-    try {
-      await writeRecipe(
-        tmp,
-        "dishes/soup/水汤/水汤.md",
-        [
-          "# 水汤的做法",
-          "",
-          "## 计算",
-          "",
           "- 水一碗",
-          "",
-          "## 操作",
-          "",
-          "1. 煮开。",
-          "",
-        ].join("\n"),
-      );
-
-      await expect(runImporter(["--source", tmp, "--output", output])).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("Unsupported ingredient quantity in dishes/soup/水汤/水汤.md: - 水一碗"),
-      });
-    } finally {
-      await rm(tmp, { recursive: true, force: true });
-    }
-  });
-
-  it("fails cleanly for no-space Chinese quantity with size-modified units", async () => {
-    const tmp = await createTempSource();
-    const output = join(tmp, "out", "dishes.json");
-
-    try {
-      await writeRecipe(
-        tmp,
-        "dishes/dessert/糖水/糖水.md",
-        [
-          "# 糖水的做法",
-          "",
-          "## 计算",
-          "",
           "- 糖一小勺",
           "",
           "## 操作",
@@ -469,10 +379,18 @@ describe("import-howtocook", () => {
         ].join("\n"),
       );
 
-      await expect(runImporter(["--source", tmp, "--output", output])).rejects.toMatchObject({
-        code: 1,
-        stderr: expect.stringContaining("Unsupported ingredient quantity in dishes/dessert/糖水/糖水.md: - 糖一小勺"),
-      });
+      const dishes = await importFromTempSource(tmp);
+
+      expect(dishes[0].ingredients).toEqual([
+        { name: "大蒜", role: "main" },
+        { name: "大蒜", role: "main" },
+        { name: "盐", unit: "适量", role: "main" },
+        { name: "糖", unit: "适量", role: "main" },
+        { name: "鸡蛋", role: "main" },
+        { name: "鸡蛋", role: "main" },
+        { name: "水", role: "main" },
+        { name: "糖", role: "main" },
+      ]);
     } finally {
       await rm(tmp, { recursive: true, force: true });
     }

@@ -4,7 +4,7 @@ test("generates today recommendation and navigates library", async ({ page }) =>
   await page.clock.setFixedTime(new Date("2026-06-08T12:00:00+08:00"));
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "今天午餐吃什么？" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "今日午膳何如？" })).toBeVisible();
   await expect(page).toHaveScreenshot("today-initial.png", { fullPage: true });
 
   await page.locator("form.today-form").getByRole("button", { name: "随机生成" }).click();

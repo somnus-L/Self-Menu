@@ -75,7 +75,7 @@ export function LibraryPage({ data }: LibraryPageProps) {
     () =>
       [
         keyword.trim() ? `关键词 ${keyword.trim()}` : undefined,
-        category ? `分类 ${CATEGORY_LABELS[category]}` : undefined,
+        category ? `食材类型 ${CATEGORY_LABELS[category]}` : undefined,
         cuisine ? `菜系 ${cuisine}` : undefined,
         province ? `省份 ${province}` : undefined,
         taste ? `口味 ${taste}` : undefined,
@@ -115,13 +115,13 @@ export function LibraryPage({ data }: LibraryPageProps) {
           </label>
 
           <label className="form-field" htmlFor="library-category">
-            <span>分类</span>
+            <span>食材类型</span>
             <select
               id="library-category"
               onChange={(event) => setCategory(event.target.value as DishCategory | "")}
               value={category}
             >
-              <option value="">全部分类</option>
+              <option value="">全部食材类型</option>
               {categoryOptions.map((categoryOption) => (
                 <option key={categoryOption} value={categoryOption}>
                   {CATEGORY_LABELS[categoryOption]}

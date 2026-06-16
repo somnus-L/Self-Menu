@@ -14,7 +14,7 @@ const FILTER_CASES: Array<{
 }> = [
   {
     label: "category",
-    fieldLabel: "分类",
+    fieldLabel: "食材类型",
     mode: "select",
     value: "vegetable",
     filters: { category: "vegetable" },
@@ -80,6 +80,66 @@ describe("LibraryPage", () => {
     const detail = screen.getByRole("complementary", { name: "菜品详情" });
     expect(within(detail).getByRole("heading", { name: selectedDish.name })).toBeInTheDocument();
     expect(within(detail).getByText(selectedDish.ingredients[0].name)).toBeInTheDocument();
+  });
+
+  it("shows every imported HowToCook step in the detail panel", async () => {
+    const user = userEvent.setup();
+    const data = buildAppData();
+    const completeSteps = [
+      "先把牛肉冲洗干净，擦干水分。",
+      "牛肉逆纹切片。",
+      "加入调料抓匀。",
+      "腌制时间可以按实际情况调整。",
+      "热锅大火快炒至变色。",
+    ];
+    const howToCookDish = {
+      ...data.dishes[0],
+      id: "test-complete-howtocook-steps",
+      name: "完整步骤肉",
+      steps: completeSteps,
+    };
+
+    render(<LibraryPage data={{ ...data, dishes: [howToCookDish, ...data.dishes] }} />);
+
+    await user.type(screen.getByRole("searchbox", { name: "搜索菜名或食材" }), howToCookDish.name);
+
+    const results = screen.getByRole("region", { name: "筛选结果" });
+    await user.click(within(results).getByRole("button", { name: `查看${howToCookDish.name}详情` }));
+
+    const detail = screen.getByRole("complementary", { name: "菜品详情" });
+    const stepItems = within(detail).getAllByRole("listitem").filter((item) =>
+      completeSteps.includes(item.textContent ?? ""),
+    );
+
+    expect(stepItems.map((item) => item.textContent)).toEqual(completeSteps);
+  });
+
+  it("keeps long dish details inside a scrollable content region", async () => {
+    const user = userEvent.setup();
+    const data = buildAppData();
+    const longDish = {
+      ...data.dishes[0],
+      id: "test-long-detail",
+      name: "长篇做法菜",
+      ingredients: Array.from({ length: 18 }, (_, index) => ({
+        name: `食材${index + 1}`,
+        role: "main" as const,
+      })),
+      steps: Array.from({ length: 24 }, (_, index) => `第 ${index + 1} 步，继续处理食材。`),
+    };
+
+    render(<LibraryPage data={{ ...data, dishes: [longDish, ...data.dishes] }} />);
+
+    await user.type(screen.getByRole("searchbox", { name: "搜索菜名或食材" }), longDish.name);
+
+    const results = screen.getByRole("region", { name: "筛选结果" });
+    await user.click(within(results).getByRole("button", { name: `查看${longDish.name}详情` }));
+
+    const detail = screen.getByRole("complementary", { name: "菜品详情" });
+    const scrollRegion = within(detail).getByRole("region", { name: `${longDish.name}详情内容` });
+
+    expect(scrollRegion).toHaveClass("dish-detail__scroll");
+    expect(within(scrollRegion).getByText("第 24 步，继续处理食材。")).toBeInTheDocument();
   });
 
   it.each(FILTER_CASES)("filters dishes by $label control", async ({ fieldLabel, filters, mode, value }) => {

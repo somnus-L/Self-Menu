@@ -1,3 +1,4 @@
+import { readdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { buildAppData, mergeDishSources } from "../../src/core/data";
 import type { Dish, NutritionItem, RegionalSeasonalDictionary, SeasonalDictionary } from "../../src/core/types";
@@ -75,7 +76,8 @@ describe("buildAppData", () => {
   it("loads seeded dictionaries", () => {
     const data = buildAppData();
 
-    expect(data.dishes.length).toBeGreaterThanOrEqual(5);
+    expect(data.dishes.length).toBeGreaterThanOrEqual(300);
+    expect(data.dishes.filter((dish) => dish.source.type === "howtocook").length).toBeGreaterThanOrEqual(300);
     expect(data.rules.defaultCuisine).toBe("湘菜");
     expect(data.tastes.some((taste) => taste.tag === "清淡")).toBe(true);
   });
@@ -105,13 +107,32 @@ describe("buildAppData", () => {
     expectRegionalSeasonalKeysToBeMonths(data.regionalSeasonal);
   });
 
-  it("resolves current seed dish ingredients to a nutrition item by name or alias", () => {
+  it("resolves custom seed dish ingredients to a nutrition item by name or alias", () => {
     const data = buildAppData();
     const knownIngredients = nutritionNames(data.nutrition);
-    const ingredientNames = new Set(data.dishes.flatMap((dish) => dish.ingredients.map((ingredient) => ingredient.name)));
+    const customDishes = data.dishes.filter((dish) => dish.source.type === "custom");
+    const ingredientNames = new Set(
+      customDishes.flatMap((dish) => dish.ingredients.map((ingredient) => ingredient.name)),
+    );
 
     for (const name of ingredientNames) {
       expect(knownIngredients.has(name), `ingredient ${name} should exist in nutrition by name or alias`).toBe(true);
+    }
+  });
+
+  it("only keeps generated dish image references and files", async () => {
+    const data = buildAppData();
+    const referencedImages = data.dishes
+      .map((dish) => dish.image)
+      .filter((image): image is string => Boolean(image?.startsWith("/dish-images/")));
+    const imageFiles = await readdir("public/dish-images").catch(() => []);
+
+    for (const image of referencedImages) {
+      expect(image, `${image} should point to a generated image`).toContain(".image2.");
+    }
+
+    for (const imageFile of imageFiles) {
+      expect(imageFile, `${imageFile} should be a generated image artifact`).toContain(".image2.");
     }
   });
 });
